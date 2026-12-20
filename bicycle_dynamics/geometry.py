@@ -16,9 +16,9 @@ def inertiaB(m_arr, l_arr, a_arr):
     # Da Iyy nicht benötigt wird, wird auf dessen Berechnung verzichtet
 
 
-    l1, l2, l3, lSR, lAchse = l_arr # Minimalbesetzung: l1, l2, lSR
+    l1, l2, l3, lSR, lAchse, rGewicht = l_arr # Minimalbesetzung: l1, l2, lSR
 
-    m1, m2, m3, mSR, mController, mAchse, mGabel = m_arr    # Minimalbesetzung: m1, mController, m2, mSR
+    m1, m2, m3, mSR, mController, mAchse, mGabel, mGewicht = m_arr    # Minimalbesetzung: m1, mController, m2, mSR
 
     a1,a2,a3,aSR,aController= a_arr 
 
@@ -65,9 +65,9 @@ def inertia_cylinder(m, r, l):
 
 def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Oberkante, create_plot: bool = False):
 
-    l1, l2, l3, lSR, lAchse = l_arr
+    l1, l2, l3, lSR, lAchse, rGewicht = l_arr
 
-    m1, m2, m3, mSR, mController, mAchse, mGabel = m_arr
+    m1, m2, m3, mSR, mController, mAchse, mGabel, mGewicht = m_arr
 
     m1_ges = m1 + mController
 
@@ -98,9 +98,9 @@ def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Ob
     r3_SP = np.array([0, 0, -(h3_Oberkante - l3 / 2)])
 
     # Schwerpunkt des Rahmens
-    M = m1_ges + m2 + m3 + mSR
+    M = m1_ges + m2 + m3 + mSR+ mGewicht
 
-    rB = (m1_ges * r1_SP + m2 * r2_SP + m3 * r3_SP + mSR * rSR_SP) / M
+    rB = (m1_ges * r1_SP + m2 * r2_SP + m3 * r3_SP + mSR * rSR_SP + mGewicht*rGewicht) / M
 
     a1 = r1_SP - rB
     a2 = r2_SP - rB
@@ -131,7 +131,7 @@ def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Ob
         rController = a1 + np.array([50e-3,0,-45e-3/2]) + rB
 
         fig, ax = plt.subplots()
-        arr = np.array([r1_anfang,r1_ende,r1_SP,r2_anfang,r2_ende,r2_SP,rSR_SP,rSR_ende])
+        arr = np.array([r1_anfang,r1_ende,r1_SP,r2_anfang,r2_ende,r2_SP,rSR_SP,rSR_ende,rGewicht])
         plt.errorbar(arr[:,0],-arr[:,2],d_Profile / 2,d_Profile / 2)
         plt.scatter(0,0.06, color= 'red')
         plt.scatter(0,0.00, color= 'red')
