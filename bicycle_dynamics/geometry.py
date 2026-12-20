@@ -83,7 +83,7 @@ def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Ob
     r1_SP = (r1_anfang + r1_ende) / 2
 
     # Für das Steuerrohr
-    rSR_ende = np.array([315e-3 - d_Profile / 2, 0, -(h_Vorderachse - d_Profile / 2)])
+    rSR_ende = np.array([(315e-3-225.5e-3)+l1 - d_Profile / 2, 0, -(h_Vorderachse - d_Profile / 2)])
     rSR_SP = (r1_ende + rSR_ende) / 2
 
     # Für Bauteil (2)
@@ -108,7 +108,7 @@ def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Ob
     aSR = rSR_SP - rB
 
     # Schwerpunkt der Lenkachse
-    rAchse_start = np.array([-d_Profile / 2, 0, -(h_Hinterachse + 0.5e-3)]) + 265.5e-3 * np.array(
+    rAchse_start = np.array([-d_Profile / 2, 0, -(h_Hinterachse + 0.5e-3)]) + ((265.5e-3-225.5e-3)+l1) * np.array(
         [cos(neigungFahrrad), 0, -sin(neigungFahrrad)]
     )
     rAchse_ende = rAchse_start + lAchse * np.array([sin(l), 0, cos(l)])
@@ -149,8 +149,8 @@ def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Ob
         ax.add_patch(circ1)
         ax.add_patch(circ2)
 
-        plt.ylim(top= 0.4)
-        plt.xlim(right = 0.4)
+        # plt.ylim(top= 0.4)
+        # plt.xlim(right = 0.4)
         plt.legend()
         plt.show()
 
