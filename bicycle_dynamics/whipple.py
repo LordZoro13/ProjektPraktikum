@@ -242,6 +242,7 @@ class Bike:
         return sol
 
     def calculate_eigenvalues(self, v_min, v_max, steps):
+        self.calculate_matrices()
 
         v = np.linspace(v_min, v_max, steps)
 
