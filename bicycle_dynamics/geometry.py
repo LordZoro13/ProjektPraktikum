@@ -16,9 +16,9 @@ def inertiaB(m_arr, l_arr, a_arr):
     # Da Iyy nicht benötigt wird, wird auf dessen Berechnung verzichtet
 
 
-    l1, l2, l3, lSR, lAchse, rGewicht = l_arr # Minimalbesetzung: l1, l2, lSR
+    l1, l2, l3, lSR, lAchse, rGewicht, aGewichtAchse = l_arr # Minimalbesetzung: l1, l2, lSR
 
-    m1, m2, m3, mSR, mController, mAchse, mGabel, mGewicht = m_arr    # Minimalbesetzung: m1, mController, m2, mSR
+    m1, m2, m3, mSR, mController, mAchse, mGabel, mGewicht, mGewichtAchse = m_arr    # Minimalbesetzung: m1, mController, m2, mSR
 
     a1,a2,a3,aSR,aController= a_arr 
 
@@ -65,9 +65,9 @@ def inertia_cylinder(m, r, l):
 
 def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Oberkante, create_plot: bool = False):
 
-    l1, l2, l3, lSR, lAchse, rGewicht = l_arr
+    l1, l2, l3, lSR, lAchse, rGewicht, aGewchtAchse = l_arr
 
-    m1, m2, m3, mSR, mController, mAchse, mGabel, mGewicht = m_arr
+    m1, m2, m3, mSR, mController, mAchse, mGabel, mGewicht, mGewichtAchse = m_arr
 
     m1_ges = m1 + mController
 
@@ -114,6 +114,7 @@ def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Ob
     rAchse_ende = rAchse_start + lAchse * np.array([sin(l), 0, cos(l)])
     rAchse_SP = (rAchse_start + rAchse_ende) / 2
 
+
     # Schwerpunkt Gabel
     rGabel_SP = rAchse_ende + np.array(
         [
@@ -123,7 +124,18 @@ def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Ob
         ]
     ) @ np.array([-0.0206, 0, 0.045])
 
-    rH = (mAchse * rAchse_SP + mGabel * rGabel_SP) / (mAchse + mGabel)
+
+    #Schwerpunkt des Zusatzgewichtes
+    rGewichtAchse_SP = rAchse_SP + np.array(
+        [
+            [cos(l), 0, sin(l)],
+            [0, 1, 0],
+            [-sin(l), 0, cos(l)],
+        ]
+    ) @ aGewchtAchse
+
+    rH = (mAchse * rAchse_SP + mGabel * rGabel_SP + mGewichtAchse*rGewichtAchse_SP) / (mAchse + mGabel+mGewichtAchse)
+
 
     if(create_plot):
         import matplotlib.pyplot as plt
@@ -131,7 +143,7 @@ def calculate_bike_geometry(m_arr, l_arr, l, h_Hinterachse, h_Vorderachse, h3_Ob
         rController = a1 + np.array([50e-3,0,-45e-3/2]) + rB
 
         fig, ax = plt.subplots()
-        arr = np.array([r1_anfang,r1_ende,r1_SP,r2_anfang,r2_ende,r2_SP,rSR_SP,rSR_ende,rGewicht])
+        arr = np.array([r1_anfang,r1_ende,r1_SP,r2_anfang,r2_ende,r2_SP,rSR_SP,rSR_ende,rGewicht,rGewichtAchse_SP])
         plt.errorbar(arr[:,0],-arr[:,2],d_Profile / 2,d_Profile / 2)
         plt.scatter(0,0.06, color= 'red')
         plt.scatter(0,0.00, color= 'red')
